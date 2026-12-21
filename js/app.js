@@ -108,7 +108,7 @@ $('back').onclick = () => home();
 async function start(site, user, options = {}) {
   if (!/^[a-z0-9_-]+$/i.test(user)) return home('Enter a username using letters, numbers, underscores or hyphens.');
   if (active) engines[active.site].abort();
-  const scan = { site, user, options };
+  const scan = { site, user, options, example: examples[site].some(name => name.toLowerCase() === user.toLowerCase()) };
   active = current = scan;
   $('recent').disabled = true;
   $('scan').elements.platform.value = site;
@@ -128,7 +128,7 @@ async function start(site, user, options = {}) {
   games = [];
   resetFilters();
   toggleFilters(false);
-  const key = 'lichess/' + user.toLowerCase();
+  const key = 'lichess-v2/' + user.toLowerCase();
   let lastPaint = 0;
   const progress = data => {
     if (active !== scan) return;
@@ -185,18 +185,52 @@ function setOptions(id, label, choices) {
 function display(matches) {
   games = matches.slice();
   const unique = fn => [...new Set(games.map(fn))];
-  setOptions('title', 'All titles', unique(g => g.oppTitle).sort());
+  const counts = new Map();
+  for (const game of games) counts.set(game.oppTitle, (counts.get(game.oppTitle) || 0) + 1);
+  const focus = document.activeElement.dataset.title;
+  const titleOrder = ['', 'GM','IM','FM','NM','CM','WGM','WIM','WFM','WNM','WCM','LM'];
+  $('titles').replaceChildren(...titleOrder.filter(t => !t || counts.has(t)).map(t => {
+    const pick = button(t || 'All', () => {
+      selectedTitle = t;
+      filter();
+    });
+    pick.dataset.title = t;
+    pick.append(element('span', num(t ? counts.get(t) : games.length)));
+    if (t) pick.title = new Set(games.filter(g => g.oppTitle === t).map(g => g.oppUsername.toLowerCase())).size + ' distinct opponents';
+    return pick;
+  }));
+  if (focus !== undefined) [...$('titles').children].find(b => b.dataset.title === focus)?.focus({preventScroll:true});
   setOptions('year', 'All years', unique(g => String(g.date.getFullYear())).sort().reverse());
   setOptions('speed','All speeds', unique(g => g.timeClass).sort());
   filter(false);
 }
+const phone = matchMedia('(max-width:720px)');
+function closeSheet() {
+  toggleFilters(false);
+  $('filterBtn').focus();
+}
+$('done').onclick = $('shade').onclick = closeSheet;
+document.addEventListener('keydown', event => {
+  if (!phone.matches || $('filters').hidden || dialog.open) return;
+  if (event.key === 'Escape') closeSheet();
+  if (event.key === 'Tab') {
+    const end = event.shiftKey ? $('outcome') : $('done');
+    if (document.activeElement === end) {
+      event.preventDefault();
+      (event.shiftKey ? $('done') : $('outcome')).focus();
+    }
+  }
+});
 function toggleFilters(show) {
-  $('filters').hidden = !show;
+  $('filters').hidden = $('shade').hidden = !show;
+  if (show && phone.matches) $('outcome').focus();
   $('filterBtn').setAttribute('aria-expanded', String(show));
 }
 $('filterBtn').onclick = () => toggleFilters($('filters').hidden);
-const controls = ['title','outcome','color','speed','year'];
+let selectedTitle = '';
+const controls = ['outcome','color','speed','year'];
 function resetFilters() {
+  selectedTitle = '';
   for (const id of controls) $(id).value = '';
   $('keyword').value = '';
   $('sort').value = 'timestamp';
@@ -207,7 +241,9 @@ $('filters').onchange = $('keyword').oninput = () => filter();
 function filter(reset = true) {
   if (reset) page = 1;
   const term = $('keyword').value.trim().toLowerCase();
-  const [title, outcome, color, speed, year] = controls.map(id => $(id).value);
+  const title = selectedTitle;
+  for (const b of $('titles').children) b.setAttribute('aria-pressed',String(b.dataset.title === title));
+  const [outcome, color, speed, year] = controls.map(id => $(id).value);
   const n = controls.filter(id => $(id).value).length;
   $('filterBtn').querySelector('span').textContent = n ? 'Filters (' + n + ')' : 'Filters';
   $('filterBtn').classList.toggle('active', !!n);
@@ -225,6 +261,7 @@ function filter(reset = true) {
   });
   $('games').hidden = !games.length;
   $('count').textContent = num(filtered.length);
+  $('done').textContent = 'Show ' + gameCount(filtered.length);
   $('export').disabled = !filtered.length;
   $('empty').replaceChildren();
   if (!filtered.length && (games.length || !active)) {
@@ -240,7 +277,12 @@ function metrics() {
   target.replaceChildren();
   if (!filtered.length) return;
   function stat(label, main, sub, game) {
-    const item = game ? button('', () => preview(game), 'stat') : element('div', '', 'stat');
+    const item = game ? button('', () => {
+      if (label !== 'Most played') return preview(game);
+      $('keyword').value = game.oppUsername;
+      filter();
+      $('games').scrollIntoView();
+    }, 'stat') : element('div', '', 'stat');
     item.append(label, element('strong', main), element('small', sub));
     target.append(item);
   }
@@ -277,6 +319,12 @@ function metrics() {
 
 const columns = { timestamp:'Date',oppUsername:'Opponent',oppRating:'Rating',result:'Result',timeClass:'Speed',openingName:'Opening',moves:'Moves' };
 for (const [key, label] of Object.entries(columns)) {
+  const heading = button(label, () => {
+    $('sort').value = $('sort').value === key ? '-' + key : key;
+    filter();
+  });
+  heading.dataset.sort = key;
+  $('columns').append(heading);
   for (const prefix of ['', '-']) {
     if (![...$('sort').options].some(opt => opt.value === prefix + key)) {
       $('sort').add(new Option(label + (prefix ? ' ↑' : ' ↓'), prefix + key));
@@ -293,18 +341,19 @@ function renderPage() {
   $('next').disabled = page === pages;
   document.querySelector('.paging').hidden = filtered.length <= 25;
   $('columns').hidden = !filtered.length;
-  $('columns').replaceChildren(...Object.entries(columns).map(([key,label]) => {
+  for (const [key,label] of Object.entries(columns)) {
+    const heading = $('columns').querySelector('[data-sort="' + key + '"]');
     const sort = $('sort').value;
     const indicator = sort === key ? ' ↓' : sort === '-' + key ? ' ↑' : '';
-    return button(label + indicator, () => {
-      $('sort').value = sort === key ? '-' + key : key;
-      filter();
-    });
-  }));
+    heading.textContent = label + indicator;
+    heading.setAttribute('aria-label',label + (indicator ? (sort === key ? ', descending' : ', ascending') : ''));
+  }
+  const focusId = document.activeElement.dataset.game;
   const rows = filtered.slice(offset, offset + size).map(g => {
     const row = button('', () => preview(g), 'gameRow');
+    row.dataset.game = g.id;
     const who = element('span', '', 'who');
-    who.append(element('i', '', 'piece ' + g.userColor), element('b',g.oppTitle),g.oppUsername);
+    who.append(element('span','Playing as ' + g.userColor + ' against ', 'sr'),element('i', '', 'piece ' + g.userColor), element('b',g.oppTitle),g.oppUsername);
     const arrow = $('scan').querySelector('button svg').cloneNode(true);
     row.append(element('span',date.format(g.date),'date'), who, element('span', g.oppRating || '—', 'rating'),
       element('span',cap(g.result),'score ' + g.result),element('span',cap(g.timeClass),'speed'),
@@ -312,6 +361,7 @@ function renderPage() {
     return row;
   });
   $('list').replaceChildren(...rows);
+  if (focusId) (rows.find(row => row.dataset.game === focusId) || rows[0])?.focus({preventScroll:true});
 }
 function changePage(delta) {
   page += delta;
@@ -354,10 +404,22 @@ function preview(g) {
     const tally = type => headToHead.filter(match => match.result === type).length;
     record.append(element('small','Head-to-head in this scan · ' + tally('win') + 'W · ' + tally('draw') + 'D · ' + tally('loss') + 'L'));
   }
+  const celebration = element('div');
   openPanel('vs ' + opponent(g), score,
-    element('p', date.format(g.date) + ' · ' + cap(g.timeClass) + ' (' + g.timeControl + ') · ' + g.moves + ' moves'),
-    board, element('strong',current.user + ' (' + g.userRating + ') as ' + g.userColor + ' vs ' + g.oppRating),
+    element('p', date.format(g.date) + ' · ' + cap(g.timeClass) + ' (' + gameClock(g.timeControl) + ') · ' + g.moves + ' moves'),
+    celebration, board, element('strong',current.user + ' (' + g.userRating + ') as ' + g.userColor + ' vs ' + g.oppRating),
     element('p',g.openingName + ' · ' + g.eco), record, text, actions);
+  qualifiesForGmCelebration(current, g, engines.chess.titledPlayers).then(show => {
+    if (!show || !celebration.isConnected || !dialog.open) return;
+    celebration.append(element('strong','BEAT THE GM!!','victory'));
+  });
+}
+
+function gameClock(control) {
+  const match = /^(\d+)(?:\+(\d+))?$/.exec(control);
+  if (!match) return control.replace(/^1\/(\d+)$/, (_, seconds) => seconds / 86400 + ' days per move');
+  const minutes = Number(match[1]) / 60;
+  return (Number.isInteger(minutes * 100) ? minutes : match[1] + 's') + '+' + (match[2] || 0);
 }
 
 function download(blob, ext) {

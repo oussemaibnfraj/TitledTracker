@@ -119,7 +119,7 @@ class LichessEngine {
       date: new Date(end), timestamp: Math.floor(end / 1000),
       timeClass: raw.speed,
       timeControl: clock ? `${clock.initial}+${clock.increment}` : daysPerTurn ? `${daysPerTurn}d/move` : 'Unlimited',
-      userColor, userRating: player.rating ?? 0, oppRating: opponent.rating ?? 0,
+      userTitle: player.user.title || null, userColor, userRating: player.rating ?? 0, oppRating: opponent.rating ?? 0,
       oppUsername: opponent.user.name || opponent.user.id, oppTitle: title,
       result, resultText: reasons[raw.status] || result,
       eco: opening?.eco ?? 'Unknown', openingName: opening?.name ?? 'Unknown',

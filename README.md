@@ -7,7 +7,7 @@ Search a public Chess.com or Lichess account for games against titled opponents.
 On Windows, double-click **start.bat**. Alternatively, from the project folder run `node server.js` and open [the local site](http://127.0.0.1:3000/). Python 3 users can run `python server.py`. Stop a local server with Ctrl+C.
 
 1. Choose Chess.com or Lichess. Select an example to check up to 100 recent games, or enter a username to scan all available completed games.
-2. Open **Filters** to choose title, result, speed, color, year and sort order. The record and exports reflect all filtered games across pages.
+2. Choose a title above the games. Open **Filters** to choose result, speed, color, year and sort order. The record and exports reflect all filtered games across pages.
 3. Open a game to see the final position, notation and head-to-head record. The small circle next to an opponent shows the searched player's color.
 4. Use **Export** for PGN or CSV. PGN includes games with notation available.
 
@@ -21,6 +21,6 @@ On Windows, double-click **start.bat**. Alternatively, from the project folder r
 
 ## Maintenance
 
-Use Node.js 22 or newer. Run `node --test` for the offline tests. Run `node refresh-titles.js` to refresh all ten Chess.com title lists sequentially. The script validates responses before replacing the registry. No automatic updates or publication are configured.
+Use Node.js 22 or newer. Run `node --test` for the offline tests. Run `node refresh-titles.js` to refresh all ten Chess.com title lists sequentially. The script validates responses before replacing the registry. The included GitHub Actions workflow refreshes the registry every Monday at 05:23 UTC once merged to main with Actions enabled and permission to push to main. It does not deploy the site.
 
 The static app consists of `index.html`, `css/`, `js/`, `assets/` and `data/titled_players.js`. DM Sans and Source Serif 4 are self-hosted with their Open Font Licenses in `assets/`. The knight illustration and generation prompt are also in that folder.

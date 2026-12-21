@@ -1,4 +1,12 @@
-# Knight artwork
+# Current artwork
+
+Generated with OpenAI imagegen.
+
+## knight-sun.webp and knight-small.webp
+
+Square 1:1 standalone exquisite flat vector illustration for dark navy chess app. A modernist travel poster meets Japanese minimalist geometric screen print. Center composition: one large iconic sculptural stylized Staunton chess KNIGHT on pedestal facing LEFT, elegant confident chess piece with abstract swooping mane formed from a few parallel sculpted curves. Inky midnight blue with bold golden apricot and honey yellow planes and fine cream edge highlights, graphic negative space. A single huge clean flat circular pale buttery yellow sun behind the horse silhouetting its face, layered sharp geometric muted slate blue mountains and bands of stylized horizontal clouds streaking through sunset, several small four-pointed gold stars in navy sky. Knight stands on minimalist checkerboard in dynamic perspective at bottom with alternating muted indigo and near-black tiles, gold sun reflection. Simple, limited 5 colors, clean Swiss graphic design. Keep the knight whole from 15% to 80% height of square. This is a chess piece, no body or legs. Mostly solid midnight ink navy #090e19 around ALL four edges to blend into the website. Large shapes, no busy detail, absolutely flat posterized vector planes, no 3D render, no photorealism, no type or logos or border. Beautiful play of sharp light and shadows.
+
+# Original knight.png
 
 Generated using OpenAI's built-in image generator.
 

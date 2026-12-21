@@ -190,6 +190,7 @@ class ChessEngine {
       timestamp: rawGame.end_time,
       timeClass: rawGame.time_class || 'standard',
       timeControl: rawGame.time_control || '',
+      userTitle: userObj.title || null,
       userColor: userSide,
       userRating: userObj.rating || 0,
       oppRating: oppObj.rating || 0,
