@@ -1,0 +1,13 @@
+{
+  "name": "chess-titled-tracker",
+  "version": "1.1.0",
+  "description": "Find games against titled players on Chess.com and Lichess.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "py": "python server.py",
+    "test": "node --test",
+    "refresh-titles": "node refresh-titles.js"
+  },
+  "license": "MIT"
+}

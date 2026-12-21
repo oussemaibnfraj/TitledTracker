@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090e19">
+  <meta name="description" content="Find games against titled chess players in your Chess.com or Lichess history. Explore your record and export your games.">
+  <title>TitledTracker — Find your games against titled players</title>
+  <link rel="icon" href="assets/crown.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 .6 7M12 7v5l3 2"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="./"><img width="35" height="35" src="assets/crown.svg" alt="">Titled<span>Tracker</span></a>
+    <nav>
+      <button id="recent" aria-label="Recent searches"><svg><use href="#clock"/></svg><span>Recent searches</span></button>
+      <button id="help" aria-label="How it works"><svg><use href="#question"/></svg><span>How it works</span></button>
+    </nav>
+  </header>
+
+  <main id="home" class="wrap">
+    <div class="art" aria-hidden="true"></div>
+    <section class="intro">
+      <h1>Have you played<br><em>a grandmaster?</em></h1>
+      <p class="lede">Search your chess history for games against titled players and see how you stacked up.</p>
+      <form id="scan">
+        <fieldset>
+          <legend class="sr">Chess platform</legend>
+          <label><input type="radio" name="platform" value="chess" checked>
+            <svg class="pawn" viewBox="0 0 24 24"><circle cx="12" cy="6" r="5"/><path d="M6 10h12v3H6zM9 13h6q0 4 5 6v3H4v-3q5-2 5-6"/></svg>Chess.com</label>
+          <label><input type="radio" name="platform" value="lichess">
+            <svg viewBox="0 0 24 24"><path d="M17 21c-6-2-4-8-9-8l-3 2-3-2 4-7 3-1L8 1l5 4c10 3 11 14 3 17-4 1-10-1-12-4M8 8h.3"/></svg>Lichess</label>
+        </fieldset>
+        <div class="entry">
+          <label class="field"><svg><use href="#search"/></svg>
+            <input type="text" id="username" placeholder="Enter Chess.com username" aria-label="Username" required maxlength="50" autocomplete="off" autocapitalize="none" spellcheck="false">
+          </label>
+          <button class="primary">Find games <svg><use href="#arrow"/></svg></button>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <div id="examples"></div>
+      </form>
+    </section>
+  </main>
+
+  <main id="results" class="wrap" hidden>
+    <div class="row player">
+      <div><button class="back" id="back"><svg><use href="#arrow"/></svg> New search</button>
+        <h1 id="handle" tabindex="-1"></h1><p id="platform"></p></div>
+      <button id="action" class="outline"></button>
+    </div>
+    <div id="status" role="status"></div>
+    <progress id="progress" aria-label="Scan progress"></progress>
+    <section id="summary" aria-label="Record for visible games"></section>
+    <section id="games" hidden>
+      <div class="row toolbar">
+        <h2>Games <span id="count"></span></h2>
+        <label class="field"><svg><use href="#search"/></svg><input id="keyword" type="search" placeholder="Opponent or opening" aria-label="Search opponent or opening"></label>
+        <button class="outline" id="filterBtn" aria-expanded="false" aria-controls="filters"><svg><use href="#sliders"/></svg><span>Filters</span></button>
+        <button class="outline" id="export"><svg><use href="#download"/></svg>Export</button>
+      </div>
+      <div id="filters" hidden>
+        <select id="title" aria-label="Opponent title"></select>
+        <select id="outcome" aria-label="Game result"><option value="">All results</option><option value="win">Wins</option><option value="draw">Draws</option><option value="loss">Losses</option></select>
+        <select id="speed" aria-label="Speed"></select>
+        <select id="color" aria-label="Your color"><option value="">Both colors</option><option value="white">White</option><option value="black">Black</option></select>
+        <select id="year" aria-label="Year"></select>
+        <select id="sort" aria-label="Sort games"><option value="timestamp">Newest first</option><option value="-timestamp">Oldest first</option><option value="oppRating">Highest rated</option><option value="upset">Largest rating gap</option><option value="-oppUsername">Opponent A–Z</option><option value="moves">Most moves</option></select>
+        <button id="reset">Reset</button>
+      </div>
+      <div id="columns" class="gameRow"></div>
+      <div id="list"></div>
+      <div class="row paging">
+        <select id="size" aria-label="Games per page"><option value="25">25 per page</option><option value="50">50 per page</option><option value="100">100 per page</option></select>
+        <button class="outline" id="prev" aria-label="Previous page">‹</button><span id="pages"></span><button class="outline" id="next" aria-label="Next page">›</button>
+      </div>
+    </section>
+    <div id="empty"></div>
+    <p class="note">Titles reflect account records and may have changed since the game.</p>
+  </main>
+  <footer class="wrap">
+    <span><svg><use href="#shield"/></svg>No sign-in required</span>
+    <span>Independent project. Not affiliated with Chess.com or Lichess.</span>
+  </footer>
+  <dialog aria-labelledby="dialogTitle">
+    <div class="row"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="panel"></div>
+  </dialog>
+  <script src="data/titled_players.js"></script>
+  <script src="js/chess-engine.js"></script>
+  <script src="js/lichess-engine.js"></script>
+  <script src="js/board-viewer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
